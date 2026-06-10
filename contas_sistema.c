@@ -3,6 +3,7 @@
 #include <string.h>
 
 #define MAX_CONTAS 50
+#define ARQUIVO_DADOS "contas.dat"
 
 typedef struct {
     char titular[50];
@@ -18,9 +19,13 @@ void listar();
 void editar();
 void remover();
 void pesquisar();
+void salvar_dados();
+void carregar_dados();
 
 int main(void) {
+    carregar_dados();
     menu();
+    salvar_dados();
     return 0;
 }
 
@@ -153,4 +158,32 @@ void pesquisar() {
     }
 
     getchar();
+}
+
+void salvar_dados() {
+    FILE *arquivo = fopen(ARQUIVO_DADOS, "wb");
+    if (arquivo == NULL) {
+        printf("Erro ao abrir arquivo para escrita!\n");
+        return;
+    }
+
+    for (int i = 0; i < MAX_CONTAS; i++) {
+        fwrite(&contas[i], sizeof(Conta), 1, arquivo);
+    }
+
+    fclose(arquivo);
+}
+
+void carregar_dados() {
+    FILE *arquivo = fopen(ARQUIVO_DADOS, "rb");
+    if (arquivo == NULL) {
+        return;
+    }
+
+    rewind(arquivo);
+    for (int i = 0; i < MAX_CONTAS; i++) {
+        fread(&contas[i], sizeof(Conta), 1, arquivo);
+    }
+
+    fclose(arquivo);
 }
